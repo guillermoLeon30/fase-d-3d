@@ -1,0 +1,64 @@
+:root{--papel:#dfe4e6;--hoja:#f7f9f9;--tinta:#16242b;--suave:#54656e;--linea:#c5ced2;--marca:#0b6f86;--marca-f:#e0eff2;--aviso:#8a4b00;--aviso-f:#fbeed9;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--papel);color:var(--tinta);font:15px/1.45 "Segoe UI",Roboto,"Helvetica Neue",Ubuntu,Cantarell,Arial,sans-serif;-webkit-text-size-adjust:100%}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline-offset:-3px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--marca);outline-offset:2px}
+#panel{position:fixed;inset:0 auto 0 0;width:304px;background:var(--hoja);border-right:1px solid var(--linea);overflow-y:auto;overscroll-behavior:contain;padding:20px 18px 24px}
+h1{font-size:22px;line-height:1.2;margin:0;font-weight:650;letter-spacing:-.01em}
+.sub{margin:4px 0 16px;color:var(--suave)}
+h2{font-size:13px;font-weight:650;margin:22px 0 8px;color:var(--suave)}
+#modo{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--linea);border-radius:8px;overflow:hidden;background:#fff}
+#modo button{border:0;background:none;padding:9px 6px;min-height:40px}
+#modo button+button{border-left:1px solid var(--linea)}
+#modo button[aria-pressed=true]{background:var(--marca);color:#fff}
+#modo button:disabled{color:#94a1a8;cursor:default}
+#salas{display:grid;gap:2px;margin:14px -8px 0}
+#salas button{text-align:left;border:0;background:none;border-radius:7px;padding:8px;min-height:38px}
+#salas button:hover{background:#eaeff0}
+#salas button[aria-current=true]{background:var(--marca-f);color:#07505f;font-weight:600}
+#capas{display:grid;grid-template-columns:1fr 1fr;gap:0 4px;margin:0 -8px}
+#capas label{display:flex;align-items:center;gap:10px;padding:5px 8px;min-height:34px;border-radius:7px;cursor:pointer}
+#capas label:hover{background:#eaeff0}
+#capas input{flex:none;width:17px;height:17px;margin:0;accent-color:var(--marca)}
+#clave{list-style:none;margin:8px 0 0;padding:0;color:var(--suave);font-size:13.5px;display:grid;gap:5px}
+#clave li{display:flex;align-items:center;gap:10px}
+#clave i{flex:none;width:28px;height:0;border-top:4px solid}
+#corte{width:100%;accent-color:var(--marca);margin:0;height:26px}
+.fila{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.fila output{font-variant-numeric:tabular-nums}
+#equipos{display:flex;flex-wrap:wrap;gap:6px}
+#equipos button{border:1px solid var(--linea);background:#fff;border-radius:6px;padding:4px 8px;min-height:30px;font-size:13.5px}
+#equipos button:hover{border-color:var(--marca)}
+#equipos button[aria-pressed=true]{background:var(--marca);border-color:var(--marca);color:#fff}
+.aviso{margin-top:16px;background:var(--aviso-f);border-radius:8px;padding:9px 12px}
+.aviso summary{color:var(--aviso);font-weight:600;cursor:pointer}
+.aviso p{margin:6px 0 2px;font-size:13.5px}
+#ficha{position:fixed;right:20px;bottom:20px;width:300px;background:var(--hoja);border:1px solid var(--linea);border-radius:10px;padding:14px 16px;box-shadow:0 6px 24px rgba(22,36,43,.16)}
+#ficha h3{margin:0 34px 0 0;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+#ficha p{margin:2px 0 0;color:var(--suave)}
+#ficha dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0 0;font-variant-numeric:tabular-nums}
+#ficha dt{color:var(--suave)}#ficha dd{margin:0}
+#cerrar{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:none;border-radius:8px;font-size:20px;line-height:1}
+#cerrar:hover{background:#eaeff0}
+#pista{position:fixed;left:324px;bottom:20px;margin:0;color:#34454e;background:rgba(247,249,249,.86);padding:5px 10px;border-radius:7px;font-size:13.5px;pointer-events:none}
+.eti{position:fixed;left:0;top:0;border:1px solid var(--linea);background:rgba(247,249,249,.94);border-radius:6px;padding:4px 9px;font-size:13px;font-weight:600;white-space:nowrap;will-change:transform}
+.eti:hover{border-color:var(--marca);color:#07505f}
+#carga{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--papel)}
+#ver{display:none}
+[hidden]{display:none!important}
+@media (max-width:760px){
+ #panel{inset:auto 0 0 0;width:auto;max-height:64vh;max-height:64dvh;border-right:0;border-top:1px solid var(--linea);padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0}
+ #panel header{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;pointer-events:none}
+ h1{font-size:18px}.sub{display:none}
+ #salas{display:flex;overflow-x:auto;gap:6px;margin:10px -14px 0;padding:0 14px 2px;scrollbar-width:none}
+ #salas button{flex:none;border:1px solid var(--linea);background:#fff;font-size:14px;padding:7px 11px;min-height:40px}
+ .barra{display:grid;grid-template-columns:1fr auto;gap:8px}
+ #ver{display:block;border:1px solid var(--linea);background:#fff;border-radius:8px;padding:0 14px;min-height:40px}
+ #panel:not(.abierto) #mas{display:none}
+ #ficha{left:12px;right:12px;width:auto;bottom:calc(var(--alto-panel,130px) + 10px);padding:12px 14px}
+ #pista{display:none}
+ .eti{font-size:11px;padding:3px 6px}
+ #equipos button{min-height:38px;padding:6px 10px}#capas label{min-height:42px}.aviso{margin-top:12px}
+}
