@@ -65,7 +65,7 @@ function pon(nueva,m2=modo,ya=false){
   document.querySelectorAll('#salas button').forEach(b=>b.setAttribute('aria-current',b.dataset.s===sala));
   document.querySelectorAll('#modo button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===modo);if(b.dataset.m==='dentro')b.disabled=!sala;});
   $('#pista').textContent=d?'Arrastra para mirar alrededor. Haz clic en el piso, o usa las flechas, para avanzar.':(sala?'Arrastra para girar, rueda para acercar. Haz clic en un equipo para ver sus datos.':'Elige una sala o haz clic en su nombre.');
-  const E=items.filter(o=>o.userData.sala===sala&&o.userData.ancho), caja=$('#equipos'); caja.textContent=''; $('#bloque-equipos').hidden=!E.length;
+  const E=items.filter(o=>o.userData.sala===sala&&(o.userData.ancho||o.userData.nombre.startsWith('SW-'))), caja=$('#equipos'); caja.textContent=''; $('#bloque-equipos').hidden=!E.length;
   const ult=o=>+o.userData.nombre.startsWith('CAJA'); E.sort((a,b)=>ult(a)-ult(b)||a.userData.nombre.localeCompare(b.userData.nombre,'es',{numeric:true})).forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.userData.nombre.replace('CAJA SIN NOMBRE','Caja sin nombre');b.o=o;b.setAttribute('aria-pressed',false);b.onclick=()=>{const c=capaDe(o);if(!c.checked){c.checked=true;c.onchange();}elige(o,true);};caja.append(b);});
   history.replaceState(null,'',sala?'#'+sala.replace(/ /g,'-')+(d?'/dentro':''):location.pathname+location.search);
   document.querySelector('#salas [aria-current=true]')?.scrollIntoView({block:'nearest',inline:'center'}); ajusta();

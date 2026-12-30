@@ -13,7 +13,7 @@ PUERTOS={}
 for e,s,p in CO.values():PUERTOS.setdefault(equipo(e),[]).append((s,p.replace('-',' a ')))
 def red(L):return ' y '.join(f"{s}, puerto{'s' if ' a ' in p else ''} {p}" for s,p in sorted(L))
 def sala(o):
-  if o['ia_factory']=='HV':return o['sala']
+  if o.get('sala'):return o['sala']
   if o['ia_factory']!='CU':return SALA[o['ia_factory']]
   n=CO[o.name][0] if o.name in CO else o.name
   for a,b in((('TPSG','TD-D'),'C1'),(('BAT-','CRAC-BAT','CHILLER','A CHILLERS'),'BD'),(('CDU','CRAC-IT','BMS','SERVIDOR'),'IT')):
@@ -29,10 +29,10 @@ def capa(n,c):
   for a,b in(('PISO','piso'),('MURO','muro'),('COLUMNA','muro'),('PUERTA','puerta'),('TABLEROS','tablero'),('GABINETES DE RED','red'),('SWITCHES','red'),('UPS','ups'),('CRAC','clima'),('CDU','clima'),('BATERIAS','bateria'),('NVIDIA','rack'),('TTA','caja')):
     if a in c:return b
   return 'rotulo'
+RACKS={'MINIRACK ESTE':('SW-D1-A','SW-BI-A'),'MINIRACK OESTE':('SW-D1-B','SW-BI-B')}
 def rotula(n,c):
   if c=='canaleta':
-    if re.match(r'(D1|BD) CANALETA',n):return 'CANALETA PROPUESTA','Tipo escalerilla, de 0,20 m de ancho'
-    return ('CANALETA NUEVA' if 'NUEVA' in n else 'CANALETA EXISTENTE'),'De 0,16 m de ancho'
+    return ('CANALETA NUEVA','Tipo escalerilla, de 0,30 × 0,10 m'+('; une los dos miniracks' if 'entre miniracks' in n else '')) if 'NUEVA' in n else ('CANALETA EXISTENTE','De 0,16 m de ancho')
   if c=='fibra':return re.sub(r' \(tramo.*\)| a canaleta existente','',n),'Enlace de reserva' if 'RESERVA' in n else ('Enlace de respaldo' if 'RESPALDO' in n else ('Enlace principal' if 'PRINCIPAL' in n else 'Anillo activo'))
   if n in CO:return f'Cobre de {CO[n][0]}','Recorrido exterior por confirmar' if n.startswith('COBRE CHILLER') else 'Cable de red'
   if n=='A CHILLERS':return 'Cobre a los chillers','Recorrido exterior por confirmar'
@@ -47,7 +47,10 @@ def rotula(n,c):
   if n in('CDU-D1','CDU-D2'):return n,'En HVAC-101 es '+('CDU-02' if n=='CDU-D1' else 'CDU-01')
   if n.startswith('CRAC-D-PR'):return n,'45 kW'
   if n.startswith('CRAC'):return n,'60 kW'
-  if n.startswith(('SW-','SW1','SW2')):return n,'Rack de pared' if n.startswith('SW-') else 'Gabinete de red'
+  for r,(a,b) in RACKS.items():
+    if n==r:return n,f'Minirack aéreo con {a} y {b}'
+    if n in(a,b):return n,f'En el {r.lower()}, junto a {b if n==a else a}'
+  if n.startswith(('SW1','SW2')):return n,'Gabinete de red'
   return n,''
 for o in [o for o in sc.objects if o.type in('LIGHT','CAMERA') or 'AVISO' in o.name or 'NOMBRE SALA' in o.name or o.name=='PA NOMBRE' or not o.get('ia_factory')]:bpy.data.objects.remove(o,do_unlink=True)
 # la web es pública: no lleva los modelos de los firewalls
@@ -79,7 +82,7 @@ for o in [o for o in sc.objects if o.parent is None and o.name!='ROTULOS FRIO']:
   c=capa(o.name,colde.get(o.name,''));t,x=rotula(o.name,c);d=dict(sala=sala(o),capa=c,nombre=o.name,titulo=t,detalle=x)
   if o.name in CO:d.update(puertos=red([(CO[o.name][1],CO[o.name][2].replace('-',' a '))]),cables=CABLES[o.name])
   elif o.name in PUERTOS:d['puertos']=red(PUERTOS[o.name])
-  if o.type=='MESH' and c in('tablero','red','ups','clima','bateria','rack','caja') and not o.name.startswith('COMUNIC'):
+  if o.type=='MESH' and c in('tablero','red','ups','clima','bateria','rack','caja') and not o.name.startswith(('COMUNIC','SW-')):
     V=[v.co for v in o.data.vertices];k=colde.get(o.name,'');h=re.search(r'\(alto ([\d,]+) m',k);d.update(ancho=round(max(v.x for v in V)-max(0,min(v.x for v in V)),2),fondo=round(max(v.y for v in V),2),alto=float(h[1].replace(',','.')) if h else round(max(v.z for v in V),2),base=round(o.location.z,2),dato='manual' if 'dato del manual' in k else ('PDF de tableros' if 'dato del PDF' in k else ''));br={}
     for h in o.children_recursive:
       m=re.search(r'BREAKER (\S+)',h.name)
