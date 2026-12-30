@@ -59,6 +59,14 @@ for o in list(sc.objects):
   if n!=o.name:colde[n]=colde.get(o.name,'');o.name=n;o.data.name=n
 # frio: los rotulos van en un solo objeto, que no se puede seleccionar; los equipos repetidos comparten malla
 FRIO={o.name:{k:o[k] for k in('titulo','detalle','ancho','fondo','alto','base','dato') if k in o} for o in sc.objects if o['ia_factory']=='HV'}
+# ductos de barras: cada linea es un elemento; los rotulos van juntos y no se pueden seleccionar
+def ducto(o):
+  z=[(o.matrix_world@v.co).z for v in o.data.vertices];d=dict(nombre=o.name,capa='ducto',alturas=f'de {min(z):.2f} a {max(z):.2f} m, según el plano de ductos'.replace('.',','))
+  if o.name.startswith('CAJA'):
+    l=re.search(r'L\w+$',o['linea'])[0];return dict(d,sala=SALA['IT'],titulo='CAJA DE 400\xa0A',detalle=f'Sobre los racks NVIDIA, en el ducto {l} de 1600\xa0A')
+  c,a,l=re.match(r'DUCTO (AC|DC) (\d+)A (\w+):',o.name).groups();x=o['recorrido'];q=[s for t,s in(('TD-D|TPSG','C1'),('TTA|TDP|UPS|TD-ME','D1'),('BAT-','BD'),('NVIDIA','IT')) if re.search(t,x)]
+  return dict(d,sala=' y '.join(SALA[i] for i in q),titulo=f'DUCTO DE BARRAS {l}, {a}\xa0A',detalle=x[0].upper()+x[1:] if x.startswith('bajantes') else 'De '+x,corriente='Continua (DC)' if c=='DC' else 'Alterna (AC)',seccion=re.search(r'([\d,]+ x [\d,]+) cm',colde[o.name])[1].replace(' x ',' × ')+' cm')
+DUCTOS={o.name:ducto(o) for o in sc.objects if o['ia_factory']=='BW' and o.type=='MESH'}
 base=sc.objects.get('COMUNIC. marco')
 # la etiqueta de puerto va unida a su cable
 for n,(e,s,p) in CO.items():
@@ -70,14 +78,16 @@ for o in sc.objects:
   if o.type=='FONT':o.data.extrude=0;o.data.resolution_u=2;o.data.fill_mode='FRONT'
   if o.type=='CURVE':o.data.bevel_resolution=1
 inf={}
-def rotulos_frio():
-  L=[o for o in sc.objects if o['ia_factory']=='HV' and o.type=='FONT'];elige(L);bpy.ops.object.convert(target='MESH');bpy.ops.object.join();o=vl.objects.active;o.name='ROTULOS FRIO';inf[o.name]=dict(sala='DRY COOLERS',capa='frio',nombre=o.name,titulo='',mudo=True)
+def rotulos(parte,nombre,capa):
+  L=[o for o in sc.objects if o['ia_factory']==parte and o.type=='FONT']
+  if L:elige(L);bpy.ops.object.convert(target='MESH');bpy.ops.object.join();o=vl.objects.active;o.name=nombre;inf[o.name]=dict(sala='',capa=capa,nombre=o.name,titulo='',mudo=True)
 def elige(L):
   for o in sc.objects:o.select_set(False)
   for o in L:o.select_set(True)
   vl.objects.active=L[0]
-rotulos_frio()
-for o in [o for o in sc.objects if o.parent is None and o.name!='ROTULOS FRIO']:
+rotulos('HV','ROTULOS FRIO','frio');rotulos('BW','ROTULOS DUCTOS','ducto')
+for o in [o for o in sc.objects if o.parent is None and o.name not in inf]:
+  if o.name in DUCTOS:inf[o.name]=DUCTOS[o.name];continue
   if o['ia_factory']=='HV':inf[o.name]=dict(FRIO[o.name],sala=sala(o),capa='piso' if o.name.startswith('PISO') else 'frio',nombre=o.name);continue
   c=capa(o.name,colde.get(o.name,''));t,x=rotula(o.name,c);d=dict(sala=sala(o),capa=c,nombre=o.name,titulo=t,detalle=x)
   if o.name in CO:d.update(puertos=red([(CO[o.name][1],CO[o.name][2].replace('-',' a '))]),cables=CABLES[o.name])
@@ -98,5 +108,5 @@ for n,d in inf.items():
   for k in list(o.keys()):del o[k]
   for k,v in d.items():o[k]=v
 for s in [s for s in bpy.data.scenes if s!=sc]:bpy.data.scenes.remove(s)
-bpy.ops.export_scene.gltf(filepath=SALIDA,export_format='GLB',use_active_scene=True,export_extras=True,export_apply=True,export_yup=True,export_texcoords=False,export_animations=False,export_skins=False,export_morph=False,export_cameras=False,export_lights=False)
+bpy.ops.export_scene.gltf(filepath=SALIDA,export_format='GLB',use_active_scene=True,export_extras=True,export_apply=True,export_yup=True,export_texcoords=False,export_animations=False,export_skins=False,export_morph=False,export_cameras=False,export_lights=False,export_draco_mesh_compression_enable=True,export_draco_mesh_compression_level=6)
 print('LISTO',SALIDA,round(os.path.getsize(SALIDA)/1e6,2),'MB,',len(inf),'elementos')

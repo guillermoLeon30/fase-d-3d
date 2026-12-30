@@ -25,6 +25,7 @@ h2{font-size:13px;font-weight:650;margin:22px 0 8px;color:var(--suave)}
 #clave{list-style:none;margin:8px 0 0;padding:0;color:var(--suave);font-size:13.5px;display:grid;gap:5px}
 #clave li{display:flex;align-items:center;gap:10px}
 #clave i{flex:none;width:28px;height:0;border-top:4px solid}
+#clave i.ancho{border-top-width:10px;outline:1px solid var(--linea)}
 #corte{width:100%;accent-color:var(--marca);margin:0;height:26px}
 .fila{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .fila output{font-variant-numeric:tabular-nums}

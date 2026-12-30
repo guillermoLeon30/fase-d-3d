@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {DRACOLoader,DRACO_GLTF_CONFIG} from 'three/addons/loaders/DRACOLoader.js';
 import modelo from './modelo.glb?url';
 
 const $=s=>document.querySelector(s), OJO=1.65, TECHO=4, GIRO=5.243*Math.PI/180;
 const SALAS=['POWER ROOM D 1','BATTERY ROOM D','IT ROOM D','DRY COOLERS','CORRIDOR 1','POWER ROOM C 1'];
-const CAPAS=[['muro','Muros y puertas'],['tablero','Tableros'],['ups','UPS'],['bateria','Baterías'],['rack','Racks NVIDIA'],['clima','CRAC y CDU'],['frio','Frío (HVAC)'],['red','Switches y gateway'],['caja','Cajas TTA y clima'],['canaleta','Canaletas'],['fibra','Fibras'],['cobre','Cobre']];
+const CAPAS=[['muro','Muros y puertas'],['tablero','Tableros'],['ups','UPS'],['bateria','Baterías'],['rack','Racks NVIDIA'],['clima','CRAC y CDU'],['frio','Frío (HVAC)'],['red','Switches y gateway'],['caja','Cajas TTA y clima'],['ducto','Ductos de barras'],['canaleta','Canaletas'],['fibra','Fibras'],['cobre','Cobre']];
 // Vistas interiores: posición y punto al que se mira, en metros sobre los ejes del pasillo (u hacia el este, v hacia el norte)
 const DENTRO={'POWER ROOM D 1':[-2,17.3,-2,9],'BATTERY ROOM D':[-2,.95,-2,5.6],'IT ROOM D':[1.3,-4.15,-2.2,-4.05],'DRY COOLERS':[-5.6,-2.9,-9.4,1.4],'CORRIDOR 1':[1.9,17.4,2.1,5],'POWER ROOM C 1':[10.4,10.6,5.4,13.2]};
 const m=(x,d=2)=>x.toFixed(d).replace('.',','), alto=x=>m(x,Math.abs(x*100-Math.round(x*100))<1e-6?2:3);
@@ -80,6 +81,9 @@ function elige(o,acerca){
   f.querySelector('h3').textContent=d.titulo; f.querySelector('p').textContent=d.detalle?`${d.sala} · ${d.detalle}`:d.sala;
   const L=f.querySelector('dl'); L.textContent=''; const pone=(a,b)=>{const t=document.createElement('dt'),e=document.createElement('dd');t.textContent=a;e.textContent=b;L.append(t,e);};
   if(d.ancho){pone('Planta',`${m(d.ancho)} × ${m(d.fondo)} m`);pone('Alto',d.base?`de ${m(d.base)} a ${m(d.base+d.alto)} m, ${d.dato?'según el '+d.dato:'supuesto'}`:`${alto(d.alto)} m, ${d.dato?'según el '+d.dato:'supuesto'}`);}
+  if(d.corriente)pone('Corriente',d.corriente);
+  if(d.seccion)pone('Sección',d.seccion);
+  if(d.alturas)pone('Altura',d.alturas);
   if(d.cables)pone('Cables',d.cables);
   if(d.puertos)pone('Red',d.puertos);
   if(d.breakers)pone('Breakers',d.breakers);
@@ -130,7 +134,9 @@ addEventListener('resize',ajusta); movil.addEventListener('change',()=>{abre(fal
 function enlace(ya){const [h,d]=decodeURIComponent(location.hash.slice(1)).split('/'),s=SALAS.find(x=>x.replace(/ /g,'-')===h)||'';pon(s,d==='dentro'?'dentro':'arriba',ya);}
 
 // --- modelo
-new GLTFLoader().load(modelo,g=>{
+const draco=new DRACOLoader().setDecoderPath(DRACO_GLTF_CONFIG);
+new GLTFLoader().setDRACOLoader(draco).load(modelo,g=>{
+  draco.dispose();
   raiz=g.scene; raiz.rotation.y=GIRO; raiz.updateMatrixWorld(true); escena.add(raiz); items=[...raiz.children];
   const mates=new Map(), tapa=new THREE.MeshBasicMaterial({color:'#6d7b82',side:THREE.BackSide,clippingPlanes:[corte]});
   for(const o of items){

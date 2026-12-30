@@ -18,14 +18,19 @@
  </div>
  <nav id="salas" aria-label="Salas"></nav>
  <div id="mas">
-  <details class="aviso"><summary>Alturas por confirmar</summary><p>La planta sale del plano. Del alto de los equipos son dato: tableros (2,10 m), UPS y baterías (1,97 m), CRAC (1,975 m) y CDU (2,044 m). También la puerta de BATTERY ROOM D (2,50 m). Techo, canaletas, demás puertas, racks y cajas llevan una altura supuesta.</p><p>Las tuberías y los equipos de frío siguen la planta HVAC-101 y las alturas de los cortes HVAC-301, 302 y 303.</p><p>El sitio del gateway es provisional y falta confirmar el recorrido del cobre hasta los chillers.</p></details>
+  <details class="aviso"><summary>Alturas por confirmar</summary><p>La planta sale del plano. Del alto de los equipos son dato: tableros (2,10 m), UPS y baterías (1,97 m), CRAC (1,975 m) y CDU (2,044 m). También la puerta de BATTERY ROOM D (2,50 m). Techo, canaletas, demás puertas, racks y cajas llevan una altura supuesta.</p><p>Las tuberías y los equipos de frío siguen la planta HVAC-101 y las alturas de los cortes HVAC-301, 302 y 303.</p><p>Los ductos de barras siguen el plano de ruta de electrobarras V1. Ese plano toma UPS y baterías de 2,10 m, y los manuales dicen 1,97 m: por eso sus conexiones quedan unos 13 cm más arriba.</p><p>El sitio del gateway es provisional y falta confirmar el recorrido del cobre hasta los chillers.</p></details>
   <section><h2>Mostrar</h2><div id="capas"></div>
-   <ul id="clave" aria-label="Colores de los cables">
+   <ul id="clave" aria-label="Colores de cables y ductos">
     <li data-c="fibra"><i style="border-color:#08a9c4"></i>Anillo activo</li>
     <li data-c="fibra"><i style="border-color:#08a9c4;border-top-style:dashed"></i>Anillo, enlace de reserva</li>
     <li data-c="fibra"><i style="border-color:#14a53a"></i>Principal al firewall</li>
     <li data-c="fibra"><i style="border-color:#e07b00;border-top-style:dashed"></i>Respaldo al firewall</li>
     <li data-c="cobre"><i style="border-color:#a800e6"></i>Cobre a los equipos</li>
+    <li data-c="ducto"><i class="ancho" style="border-color:#dfe1e3"></i>Ducto de 2000 A</li>
+    <li data-c="ducto"><i class="ancho" style="border-color:#38ad55"></i>Ducto de 1600 A</li>
+    <li data-c="ducto"><i class="ancho" style="border-color:#3065ce"></i>Ducto de 630 A</li>
+    <li data-c="ducto"><i class="ancho" style="border-color:#65676c"></i>Ducto de 3200 A, continua</li>
+    <li data-c="ducto"><i class="ancho" style="border-color:#cebc81"></i>Bajantes a baterías, continua</li>
    </ul></section>
   <section><h2 class="fila"><label for="corte">Altura visible de los muros</label><output id="corte-v" for="corte"></output></h2><input type="range" id="corte" min="0.2" max="4" step="0.1"></section>
   <section id="bloque-equipos" hidden><h2>Equipos de la sala</h2><div id="equipos"></div></section>
