@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   publicar:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.pagina.outputs.page_url }}
